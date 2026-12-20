@@ -22,7 +22,8 @@ VALUES (3, CURRENT_DATE, CURRENT_DATE + 2);
 INSERT INTO payments (pass_id, amount) VALUES (1, 1000), (1, 1500);
 INSERT INTO staff (full_name, is_coach, is_admin) VALUES
     ('Иван Петров', true, false),
-    ('Ольга Орлова', true, true);
+    ('Ольга Орлова', true, true),
+    ('Алексей Иванов', false, true);
 INSERT INTO rooms (title) VALUES ('А'), ('Б');
 INSERT INTO equipment (room_id, title, quantity) VALUES (1, 'Коврик', 10);
 INSERT INTO directions (title) VALUES ('Йога'), ('Бокс');
@@ -39,4 +40,3 @@ INSERT INTO bookings (pass_id, session_id) VALUES (1, 1), (1, 2);
 RESET ROLE;
 INSERT INTO visits (booking_id) VALUES (1);
 COMMIT;
-

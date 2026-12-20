@@ -1,13 +1,7 @@
 -- После demo.sql выделяйте запросы по одному и нажимайте F5 в pgAdmin.
 
 -- 1. Две записи Анны. У бокса поле checked_at пустое.
-SELECT c.full_name, d.title, s.starts_at, v.checked_at
-FROM club.bookings b
-JOIN club.passes p ON p.id = b.pass_id
-JOIN club.clients c ON c.id = p.client_id
-JOIN club.sessions s ON s.id = b.session_id
-JOIN club.directions d ON d.id = s.direction_id
-LEFT JOIN club.visits v ON v.booking_id = b.id;
+SELECT * FROM club.booking_list ORDER BY booking_id;
 
 -- 2. В этом месяце у йоги одно посещение, у бокса ноль.
 SELECT * FROM club.attendance(CURRENT_DATE);
@@ -16,14 +10,24 @@ SELECT * FROM club.attendance(CURRENT_DATE);
 SELECT * FROM club.client_metrics ORDER BY client_id;
 
 -- 4. Олег зарегистрировался 45 дней назад и ни разу не пришёл.
-SELECT full_name, inactive_days
-FROM club.client_metrics
-WHERE inactive_days >= 30;
+SELECT * FROM club.churn_risk;
 
--- 5. У тренера есть доступ к противопоказаниям.
+-- 5. Сравните карточки клиента под двумя ролями.
+SET ROLE fitness_admin;
+SELECT * FROM club.admin_clients ORDER BY id;
+RESET ROLE;
+
 SET ROLE fitness_coach;
+SELECT * FROM club.coach_clients ORDER BY id;
 SELECT * FROM club.medical;
 RESET ROLE;
+
+-- 6. Выделите весь блок от BEGIN до ROLLBACK.
+-- Журнал покажет одну смену цены. Откат вернёт тариф и журнал в прежнее состояние.
+BEGIN;
+UPDATE club.plans SET price = 2700 WHERE id = 1;
+SELECT * FROM audit.plan_prices ORDER BY id;
+ROLLBACK;
 
 -- Ниже примеры, где ожидается ошибка.
 -- Выделите только саму команду без двух дефисов и выполните отдельно.
@@ -42,3 +46,6 @@ RESET ROLE;
 -- SET ROLE fitness_admin;
 -- SELECT * FROM club.medical;
 -- RESET ROLE;
+
+-- Сотрудник № 3 работает только администратором.
+-- UPDATE club.sessions SET coach_id = 3 WHERE id = 1;
