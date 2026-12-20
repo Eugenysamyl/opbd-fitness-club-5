@@ -73,6 +73,15 @@ entity visits {
   * booking_id : int <<PK>> <<FK>>
   * checked_at : timestamp
 }
+entity "audit.plan_prices" as price_log {
+  * id : int <<PK>>
+  * plan_id : int <<FK>>
+  * old_price : numeric(12,2)
+  * new_price : numeric(12,2)
+  * changed_by : text
+  * changed_at : timestamp
+}
+plans ||--o{ price_log
 clients ||--o| medical
 clients ||--o{ passes
 plans ||--o{ passes
