@@ -1,0 +1,88 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+title Фитнес-клуб · после миграции
+entity clients {
+  * id : int <<PK>>
+  * full_name : text
+  * phone : text
+  registered_on : date
+}
+entity medical {
+  * client_id : int <<PK>> <<FK>>
+  * contraindications : text
+}
+entity plans {
+  * id : int <<PK>>
+  * title : text
+  * days : int
+  * price : numeric(12,2)
+}
+entity passes {
+  * id : int <<PK>>
+  * client_id : int <<FK>>
+  * plan_id : int <<FK>>
+  * starts : date
+  * ends : date
+}
+entity freezes {
+  * pass_id : int <<PK>> <<FK>>
+  * starts : date <<PK>>
+  * ends : date
+}
+entity payments {
+  * id : int <<PK>>
+  * pass_id : int <<FK>>
+  * paid_at : timestamp
+  * amount : numeric(12,2)
+}
+entity staff {
+  * id : int <<PK>>
+  * full_name : text
+  * is_admin : boolean
+  * is_coach : boolean
+}
+entity directions {
+  * id : int <<PK>>
+  * title : text
+}
+entity rooms {
+  * id : int <<PK>>
+  * title : text
+}
+entity equipment {
+  * id : int <<PK>>
+  * room_id : int <<FK>>
+  * title : text
+  * quantity : int
+}
+entity sessions {
+  * id : int <<PK>>
+  * direction_id : int <<FK>>
+  * coach_id : int <<FK>>
+  * room_id : int <<FK>>
+  * starts_at : timestamp
+}
+entity bookings {
+  * id : int <<PK>>
+  * pass_id : int <<FK>>
+  * session_id : int <<FK>>
+}
+entity visits {
+  * booking_id : int <<PK>> <<FK>>
+  * checked_at : timestamp
+}
+clients ||--o| medical
+clients ||--o{ passes
+plans ||--o{ passes
+passes ||--o{ freezes
+passes ||--o{ payments
+rooms ||--o{ equipment
+directions ||--o{ sessions
+staff ||--o{ sessions
+rooms ||--o{ sessions
+passes ||--o{ bookings
+sessions ||--o{ bookings
+bookings ||--o| visits
+@enduml
